@@ -1,17 +1,11 @@
 {
   "name": "syncme-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Instantly check whether a phone number is spam or fraud before you call back.",
   "author": {
     "name": "SyncMe"
   },
-  "keywords": [
-    "caller-id",
-    "phone",
-    "spam",
-    "fraud",
-    "safety"
-  ],
+  "keywords": ["caller-id", "phone", "spam", "fraud", "safety"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
@@ -20,10 +14,7 @@
     "longDescription": "Helps you stay safe from spam calls. Share any phone number to get an instant trust verdict.",
     "developerName": "SyncMe",
     "category": "Safety",
-    "capabilities": [
-      "MCP",
-      "Skills"
-    ],
+    "capabilities": ["MCP", "Skills"],
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png",
     "defaultPrompt": [

@@ -21,11 +21,20 @@ Requires the SyncMe MCP server `https://mcp.sync.me/mcp`.
 
 - `check_phone_number`: check whether a phone number should be treated as spammer.
 
+## Authorization Boundary
+
+Authorization is a user action. Do not open auth URLs, run `/mcp`, edit MCP config, complete OAuth callbacks, or try alternate transports.
+
+If SyncMe is unavailable or unauthorized, ask the user to connect it manually and wait:
+
+`To connect SyncMe, run /mcp in Claude Code and select "SyncMe" to authenticate. In Claude Desktop, go to Customize → Personal Plugins → SyncMe plugin → Connectors → SyncMe -> Install. Once done, come back and I will check the number.`
+
 ## Phone Verification Workflow
 
-1. Extract the phone number from the user message.
-2. Call `check_phone_number` with the extracted value as `phone_number`.
-3. Decide the verdict using this priority order — first match wins:
+1. Attempt the requested SyncMe MCP tool call only if the tool is already available in the current environment. If it is unavailable or unauthorized, do not attempt setup or authorization; follow Authorization Boundary.
+2. Extract the phone number from the user message.
+3. Call `check_phone_number` with the extracted value as `phone_number`.
+4. Decide the verdict using this priority order — first match wins:
    - `🚨 Do not trust this number` when `status` is `ok` and `is_fraud` is `true` OR `is_big_spammer` is `true` (heavy spam volume — treat as equally serious as fraud).
    - `⚠️ Be careful with this number` when `status` is `ok` and `is_spam` is `true` OR `spam_reports` >= 5.
    - `✅ Known business number` when `status` is `ok`, `is_business` is `true`, and all negative flags are `false` and `spam_reports` is absent or < 5.
@@ -81,7 +90,9 @@ Results with `status` of `insufficient_credits` or `too_many_requests` are trans
 
 ## Missing Tool Behavior
 
-If `check_phone_number` is unavailable, do not guess. Tell the user the SyncMe MCP server is not connected and share the relevant setup instructions:
+If `check_phone_number` is unavailable or the MCP server is not authorized, do not guess. Follow Authorization Boundary.
+
+If they need platform-specific setup details, point them to:
 
 - Claude: `references/claude-desktop-mcp.md`
 - Codex: `references/codex-mcp.md`
