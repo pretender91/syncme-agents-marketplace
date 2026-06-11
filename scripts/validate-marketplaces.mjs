@@ -6,11 +6,13 @@ const rootDir = path.resolve(new URL("..", import.meta.url).pathname);
 const marketplaces = [
   {
     name: "agents",
-    file: ".agents/marketplace.json"
+    file: ".agents/marketplace.json",
+    format: "packages"
   },
   {
     name: "claude",
-    file: ".claude-plugin/marketplace.json"
+    file: ".claude-plugin/marketplace.json",
+    format: "claude"
   }
 ];
 
@@ -46,6 +48,21 @@ function validatePackage(pkg) {
   return errors;
 }
 
+function validateClaudePlugin(plugin) {
+  const errors = [];
+  const required = ["name", "description", "source"];
+
+  for (const field of required) {
+    if (!plugin[field]) errors.push(`missing required field: ${field}`);
+  }
+
+  if (!plugin.author || typeof plugin.author !== "object") {
+    errors.push("missing required field: author");
+  }
+
+  return errors;
+}
+
 const failures = [];
 
 for (const marketplace of marketplaces) {
@@ -54,6 +71,38 @@ for (const marketplace of marketplaces) {
 
   try {
     const data = await readJson(marketplacePath);
+
+    if (marketplace.format === "claude") {
+      const marketplaceErrors = [];
+      if (!data.name) marketplaceErrors.push("missing required field: name");
+      if (!data.owner || typeof data.owner !== "object") marketplaceErrors.push("missing required field: owner");
+      if (!Array.isArray(data.plugins)) marketplaceErrors.push("plugins must be an array");
+
+      if (marketplaceErrors.length > 0) {
+        failures.push({ scope: marketplace.file, errors: marketplaceErrors });
+        continue;
+      }
+
+      for (const plugin of data.plugins) {
+        const errors = validateClaudePlugin(plugin);
+        const pluginDir = path.join(rootDir, plugin.source ?? "");
+        const entryPath = path.join(pluginDir, ".claude-plugin", "plugin.json");
+
+        if (plugin.source && !(await exists(pluginDir))) {
+          errors.push(`plugin folder does not exist: ${plugin.source}`);
+        }
+
+        if (plugin.source && !(await exists(entryPath))) {
+          errors.push(`plugin entry does not exist: ${path.join(plugin.source, ".claude-plugin/plugin.json")}`);
+        }
+
+        if (errors.length > 0) {
+          failures.push({ scope: `${marketplace.name}:${plugin.name ?? "unknown"}`, errors });
+        }
+      }
+
+      continue;
+    }
 
     if (!Array.isArray(data.packages)) {
       failures.push({ scope: marketplace.file, errors: ["packages must be an array"] });

@@ -8,12 +8,14 @@ const marketplaces = {
   agents: {
     target: "agents",
     file: path.join(rootDir, ".agents", "marketplace.json"),
-    entry: ".codex-plugin/plugin.json"
+    entry: ".codex-plugin/plugin.json",
+    format: "packages"
   },
   claude: {
     target: "claude",
     file: path.join(rootDir, ".claude-plugin", "marketplace.json"),
-    entry: ".claude-plugin/plugin.json"
+    entry: ".claude-plugin/plugin.json",
+    format: "claude"
   }
 };
 
@@ -86,6 +88,40 @@ function marketplaceEntry(pluginPackage, platformName, marketplace) {
   };
 }
 
+function claudeMarketplaceEntry(pluginPackage) {
+  const pluginDir = pluginPackage.dir;
+  const platformPlugin = pluginPackage.manifests.claude;
+  const rootPlugin = pluginPackage.manifests.root;
+  const fallbackPlugin = pluginPackage.manifests.agents;
+
+  const name = firstValue(rootPlugin?.id, platformPlugin?.name, pluginIdFromDir(pluginDir));
+  const description = firstValue(
+    platformPlugin?.description,
+    rootPlugin?.description,
+    fallbackPlugin?.description,
+    platformPlugin?.interface?.longDescription,
+    platformPlugin?.interface?.shortDescription
+  );
+  const author = firstValue(platformPlugin?.author, rootPlugin?.author, fallbackPlugin?.author, {
+    name: platformPlugin?.interface?.developerName ?? "Sync AI"
+  });
+  const category = firstValue(
+    platformPlugin?.category,
+    rootPlugin?.category,
+    fallbackPlugin?.category,
+    platformPlugin?.interface?.category
+  );
+  const source = path.relative(rootDir, pluginDir);
+
+  return {
+    name,
+    description,
+    author,
+    category,
+    source: source.startsWith(".") ? source : `./${source}`
+  };
+}
+
 async function readPlugins() {
   if (!(await exists(pluginsDir))) return [];
 
@@ -134,11 +170,23 @@ for (const [platformName, marketplace] of Object.entries(marketplaces)) {
     .map((plugin) => marketplaceEntry(plugin, platformName, marketplace))
     .filter(Boolean);
 
-  const data = {
-    schemaVersion: "1.0.0",
-    target: marketplace.target,
-    packages
-  };
+  const data = marketplace.format === "claude"
+    ? {
+        $schema: "https://anthropic.com/claude-code/marketplace.schema.json",
+        name: "sync-ai-marketplace",
+        description: "Sync AI Claude Code plugins",
+        owner: {
+          name: "Sync AI"
+        },
+        plugins: plugins
+          .filter((plugin) => plugin.manifests.claude)
+          .map((plugin) => claudeMarketplaceEntry(plugin))
+      }
+    : {
+        schemaVersion: "1.0.0",
+        target: marketplace.target,
+        packages
+      };
 
   await fs.mkdir(path.dirname(marketplace.file), { recursive: true });
   await fs.writeFile(marketplace.file, `${JSON.stringify(data, null, 2)}\n`);

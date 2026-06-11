@@ -1,22 +1,19 @@
 {
-  "schemaVersion": "1.0.0",
-  "target": "claude",
-  "packages": [
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "sync-ai-marketplace",
+  "description": "Sync AI Claude Code plugins",
+  "owner": {
+    "name": "Sync AI"
+  },
+  "plugins": [
     {
-      "id": "syncme-plugin",
-      "name": "SyncMe Caller ID",
-      "version": "0.1.0",
-      "type": "plugin",
-      "summary": "Spot spam calls",
-      "path": "../plugins/syncme-plugin",
-      "entry": ".claude-plugin/plugin.json",
-      "tags": [
-        "caller-id",
-        "phone",
-        "spam",
-        "fraud",
-        "safety"
-      ]
+      "name": "syncme-plugin",
+      "description": "Instantly check whether a phone number is spam or fraud before you call back.",
+      "author": {
+        "name": "SyncMe"
+      },
+      "category": "Safety",
+      "source": "./plugins/syncme-plugin"
     }
   ]
 }
