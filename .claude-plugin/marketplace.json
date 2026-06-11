@@ -1,9 +1,9 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "sync-ai-marketplace",
-  "description": "Sync AI Claude Code plugins",
+  "name": "syncme-market",
+  "description": "SyncMe Claude Code plugins",
   "owner": {
-    "name": "Sync AI"
+    "name": "SyncMe"
   },
   "plugins": [
     {

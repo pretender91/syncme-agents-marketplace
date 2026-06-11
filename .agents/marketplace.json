@@ -1,4 +1,6 @@
 {
+  "name": "syncme-market",
+  "description": "SyncMe Claude Code plugins",
   "schemaVersion": "1.0.0",
   "target": "agents",
   "packages": [
@@ -10,13 +12,7 @@
       "summary": "Spot spam calls",
       "path": "../plugins/syncme-plugin",
       "entry": ".codex-plugin/plugin.json",
-      "tags": [
-        "caller-id",
-        "phone",
-        "spam",
-        "fraud",
-        "safety"
-      ]
+      "tags": ["caller-id", "phone", "spam", "fraud", "safety"]
     }
   ]
 }

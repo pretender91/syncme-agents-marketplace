@@ -3,20 +3,21 @@ import path from "node:path";
 
 const rootDir = path.resolve(new URL("..", import.meta.url).pathname);
 const pluginsDir = path.join(rootDir, "plugins");
+const marketplaceName = "syncme-market";
 
 const marketplaces = {
   agents: {
     target: "agents",
     file: path.join(rootDir, ".agents", "marketplace.json"),
     entry: ".codex-plugin/plugin.json",
-    format: "packages"
+    format: "packages",
   },
   claude: {
     target: "claude",
     file: path.join(rootDir, ".claude-plugin", "marketplace.json"),
     entry: ".claude-plugin/plugin.json",
-    format: "claude"
-  }
+    format: "claude",
+  },
 };
 
 async function readJson(filePath) {
@@ -37,23 +38,30 @@ function pluginIdFromDir(pluginDir) {
 }
 
 function firstValue(...values) {
-  return values.find((value) => value !== undefined && value !== null && value !== "");
+  return values.find(
+    (value) => value !== undefined && value !== null && value !== "",
+  );
 }
 
 function marketplaceEntry(pluginPackage, platformName, marketplace) {
   const pluginDir = pluginPackage.dir;
   const platformPlugin = pluginPackage.manifests[platformName];
   const rootPlugin = pluginPackage.manifests.root;
-  const fallbackPlugin = pluginPackage.manifests.agents ?? pluginPackage.manifests.claude;
+  const fallbackPlugin =
+    pluginPackage.manifests.agents ?? pluginPackage.manifests.claude;
 
-  const id = firstValue(rootPlugin?.id, platformPlugin?.id, pluginIdFromDir(pluginDir));
+  const id = firstValue(
+    rootPlugin?.id,
+    platformPlugin?.id,
+    pluginIdFromDir(pluginDir),
+  );
   const displayName = firstValue(
     platformPlugin?.interface?.displayName,
     rootPlugin?.interface?.displayName,
     fallbackPlugin?.interface?.displayName,
     platformPlugin?.name,
     rootPlugin?.name,
-    id
+    id,
   );
   const summary = firstValue(
     platformPlugin?.interface?.shortDescription,
@@ -64,7 +72,7 @@ function marketplaceEntry(pluginPackage, platformName, marketplace) {
     fallbackPlugin?.summary,
     platformPlugin?.description,
     rootPlugin?.description,
-    fallbackPlugin?.description
+    fallbackPlugin?.description,
   );
   const tags = firstValue(
     platformPlugin?.keywords,
@@ -73,18 +81,27 @@ function marketplaceEntry(pluginPackage, platformName, marketplace) {
     platformPlugin?.tags,
     rootPlugin?.tags,
     fallbackPlugin?.tags,
-    []
+    [],
   );
 
   return {
     id,
     name: displayName,
-    version: firstValue(platformPlugin?.version, rootPlugin?.version, fallbackPlugin?.version),
-    type: firstValue(platformPlugin?.type, rootPlugin?.type, fallbackPlugin?.type, "plugin"),
+    version: firstValue(
+      platformPlugin?.version,
+      rootPlugin?.version,
+      fallbackPlugin?.version,
+    ),
+    type: firstValue(
+      platformPlugin?.type,
+      rootPlugin?.type,
+      fallbackPlugin?.type,
+      "plugin",
+    ),
     summary,
     path: path.relative(path.dirname(marketplace.file), pluginDir),
     entry: marketplace.entry,
-    tags
+    tags,
   };
 }
 
@@ -94,22 +111,31 @@ function claudeMarketplaceEntry(pluginPackage) {
   const rootPlugin = pluginPackage.manifests.root;
   const fallbackPlugin = pluginPackage.manifests.agents;
 
-  const name = firstValue(rootPlugin?.id, platformPlugin?.name, pluginIdFromDir(pluginDir));
+  const name = firstValue(
+    rootPlugin?.id,
+    platformPlugin?.name,
+    pluginIdFromDir(pluginDir),
+  );
   const description = firstValue(
     platformPlugin?.description,
     rootPlugin?.description,
     fallbackPlugin?.description,
     platformPlugin?.interface?.longDescription,
-    platformPlugin?.interface?.shortDescription
+    platformPlugin?.interface?.shortDescription,
   );
-  const author = firstValue(platformPlugin?.author, rootPlugin?.author, fallbackPlugin?.author, {
-    name: platformPlugin?.interface?.developerName ?? "Sync AI"
-  });
+  const author = firstValue(
+    platformPlugin?.author,
+    rootPlugin?.author,
+    fallbackPlugin?.author,
+    {
+      name: platformPlugin?.interface?.developerName ?? "Sync Me",
+    },
+  );
   const category = firstValue(
     platformPlugin?.category,
     rootPlugin?.category,
     fallbackPlugin?.category,
-    platformPlugin?.interface?.category
+    platformPlugin?.interface?.category,
   );
   const source = path.relative(rootDir, pluginDir);
 
@@ -118,7 +144,7 @@ function claudeMarketplaceEntry(pluginPackage) {
     description,
     author,
     category,
-    source: source.startsWith(".") ? source : `./${source}`
+    source: source.startsWith(".") ? source : `./${source}`,
   };
 }
 
@@ -132,8 +158,16 @@ async function readPlugins() {
     if (!entry.isDirectory()) continue;
 
     const pluginDir = path.join(pluginsDir, entry.name);
-    const codexManifestPath = path.join(pluginDir, ".codex-plugin", "plugin.json");
-    const claudeManifestPath = path.join(pluginDir, ".claude-plugin", "plugin.json");
+    const codexManifestPath = path.join(
+      pluginDir,
+      ".codex-plugin",
+      "plugin.json",
+    );
+    const claudeManifestPath = path.join(
+      pluginDir,
+      ".claude-plugin",
+      "plugin.json",
+    );
     const rootManifestPath = path.join(pluginDir, "plugin.json");
 
     let manifestPath = null;
@@ -150,15 +184,23 @@ async function readPlugins() {
     plugins.push({
       dir: pluginDir,
       manifests: {
-        root: (await exists(rootManifestPath)) ? await readJson(rootManifestPath) : null,
-        agents: (await exists(codexManifestPath)) ? await readJson(codexManifestPath) : null,
-        claude: (await exists(claudeManifestPath)) ? await readJson(claudeManifestPath) : null
+        root: (await exists(rootManifestPath))
+          ? await readJson(rootManifestPath)
+          : null,
+        agents: (await exists(codexManifestPath))
+          ? await readJson(codexManifestPath)
+          : null,
+        claude: (await exists(claudeManifestPath))
+          ? await readJson(claudeManifestPath)
+          : null,
       },
-      manifest: await readJson(manifestPath)
+      manifest: await readJson(manifestPath),
     });
   }
 
-  plugins.sort((a, b) => pluginIdFromDir(a.dir).localeCompare(pluginIdFromDir(b.dir)));
+  plugins.sort((a, b) =>
+    pluginIdFromDir(a.dir).localeCompare(pluginIdFromDir(b.dir)),
+  );
   return plugins;
 }
 
@@ -170,26 +212,30 @@ for (const [platformName, marketplace] of Object.entries(marketplaces)) {
     .map((plugin) => marketplaceEntry(plugin, platformName, marketplace))
     .filter(Boolean);
 
-  const data = marketplace.format === "claude"
-    ? {
-        $schema: "https://anthropic.com/claude-code/marketplace.schema.json",
-        name: "sync-ai-marketplace",
-        description: "Sync AI Claude Code plugins",
-        owner: {
-          name: "Sync AI"
-        },
-        plugins: plugins
-          .filter((plugin) => plugin.manifests.claude)
-          .map((plugin) => claudeMarketplaceEntry(plugin))
-      }
-    : {
-        schemaVersion: "1.0.0",
-        target: marketplace.target,
-        packages
-      };
+  const data =
+    marketplace.format === "claude"
+      ? {
+          $schema: "https://anthropic.com/claude-code/marketplace.schema.json",
+          name: marketplaceName,
+          description: "SyncMe Claude Code plugins",
+          owner: {
+            name: "SyncMe",
+          },
+          plugins: plugins
+            .filter((plugin) => plugin.manifests.claude)
+            .map((plugin) => claudeMarketplaceEntry(plugin)),
+        }
+      : {
+          name: marketplaceName,
+          schemaVersion: "1.0.0",
+          target: marketplace.target,
+          packages,
+        };
 
   await fs.mkdir(path.dirname(marketplace.file), { recursive: true });
   await fs.writeFile(marketplace.file, `${JSON.stringify(data, null, 2)}\n`);
 }
 
-console.log(`Synced ${plugins.length} plugin(s) into ${Object.keys(marketplaces).length} marketplace(s).`);
+console.log(
+  `Synced ${plugins.length} plugin(s) into ${Object.keys(marketplaces).length} marketplace(s).`,
+);
