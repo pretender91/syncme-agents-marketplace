@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "target": "agents",
+  "packages": [
+    {
+      "id": "syncme-plugin",
+      "name": "SyncMe Caller ID",
+      "version": "0.1.0",
+      "type": "plugin",
+      "summary": "Spot spam calls",
+      "path": "../plugins/syncme-plugin",
+      "entry": ".codex-plugin/plugin.json",
+      "tags": [
+        "caller-id",
+        "phone",
+        "spam",
+        "fraud",
+        "safety"
+      ]
+    }
+  ]
+}

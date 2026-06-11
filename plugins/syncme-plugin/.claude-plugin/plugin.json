@@ -1,0 +1,18 @@
+{
+  "name": "syncme-plugin",
+  "version": "0.1.0",
+  "description": "Instantly check whether a phone number is spam or fraud before you call back.",
+  "interface": {
+    "displayName": "SyncMe Caller ID",
+    "shortDescription": "Spot spam calls",
+    "longDescription": "Helps you stay safe from spam calls. Share any phone number to get an instant trust verdict.",
+    "developerName": "SyncMe",
+    "category": "Safety",
+    "capabilities": ["MCP", "Skills"],
+    "defaultPrompt": [
+      "Got a missed call from +1 800 555 0199, should I call back?",
+      "Check this number: +380 93 000 0000",
+      "How many Caller ID credits do I have?"
+    ]
+  }
+}

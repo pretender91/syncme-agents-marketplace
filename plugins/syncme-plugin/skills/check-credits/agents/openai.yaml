@@ -1,0 +1,12 @@
+interface:
+  display_name: "SyncMe Credits"
+  short_description: "Check your SyncMe lookup credit balance"
+  default_prompt: "Use $check-credits to show my available SyncMe lookup credits."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "syncme"
+      description: "SyncMe MCP server for lookup credit balance"
+      transport: "streamable_http"
+      url: "https://mcp.sync.me/mcp"

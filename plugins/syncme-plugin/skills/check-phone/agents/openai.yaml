@@ -1,0 +1,12 @@
+interface:
+  display_name: "SyncMe Check Phone"
+  short_description: "Check if a phone number is spam or fraud"
+  default_prompt: "Use $check-phone to check whether a phone number looks suspicious."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "syncme"
+      description: "SyncMe MCP server for phone spammer checks"
+      transport: "streamable_http"
+      url: "https://mcp.sync.me/mcp"
