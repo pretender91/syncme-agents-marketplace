@@ -1,18 +1,23 @@
 {
   "name": "syncme-market",
-  "description": "SyncMe Claude Code plugins",
   "schemaVersion": "1.0.0",
   "target": "agents",
   "packages": [
     {
       "id": "syncme-plugin",
-      "name": "SyncMe Caller ID",
-      "version": "0.1.0",
+      "name": "Sync.me Caller ID",
+      "version": "0.1.1",
       "type": "plugin",
       "summary": "Spot spam calls",
       "path": "../plugins/syncme-plugin",
       "entry": ".codex-plugin/plugin.json",
-      "tags": ["caller-id", "phone", "spam", "fraud", "safety"]
+      "tags": [
+        "caller-id",
+        "phone",
+        "spam",
+        "fraud",
+        "safety"
+      ]
     }
   ]
 }

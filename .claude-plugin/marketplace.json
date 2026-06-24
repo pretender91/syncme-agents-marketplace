@@ -7,12 +7,12 @@
   },
   "plugins": [
     {
-      "name": "syncme-plugin",
-      "description": "Instantly check whether a phone number is spam or fraud before you call back.",
+      "name": "syncme",
+      "description": "Skills for phone number lookup - get the business caller ID and check whether a number is spam, fraud, or risky to call back.",
       "author": {
-        "name": "SyncMe"
+        "name": "Sync.ME LTD",
+        "url": "https://sync.me"
       },
-      "category": "Safety",
       "source": "./plugins/syncme-plugin"
     }
   ]

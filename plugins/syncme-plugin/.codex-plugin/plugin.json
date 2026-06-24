@@ -1,20 +1,23 @@
 {
-  "name": "syncme-plugin",
+  "name": "syncme",
   "version": "0.1.1",
-  "description": "Instantly check whether a phone number is spam or fraud before you call back.",
+  "description": "Skills for phone number lookup - get the business caller ID and check whether a number is spam, fraud, or risky to call back.",
   "author": {
-    "name": "SyncMe"
+    "name": "Sync.ME LTD",
+    "url": "https://sync.me"
   },
+  "homepage": "https://mcp.sync.me",
   "keywords": ["caller-id", "phone", "spam", "fraud", "safety"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "SyncMe Caller ID",
+    "displayName": "Sync.me Caller ID",
     "shortDescription": "Spot spam calls",
-    "longDescription": "Helps you stay safe from spam calls. Share any phone number to get an instant trust verdict.",
-    "developerName": "SyncMe",
+    "longDescription": "Skills for phone number lookup - get the business caller ID and check whether a number is spam, fraud, or risky to call back.",
+    "developerName": "Sync.ME LTD",
     "category": "Safety",
     "capabilities": ["MCP", "Skills"],
+    "websiteURL": "https://mcp.sync.me",
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png",
     "defaultPrompt": [

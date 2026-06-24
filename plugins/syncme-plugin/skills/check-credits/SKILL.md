@@ -19,19 +19,11 @@ Requires the SyncMe MCP server.
 
 - `check_credits`: returns the authenticated user's credit balance.
 
-## Authorization Boundary
-
-Authorization is a user action. Do not open auth URLs, run `/mcp`, edit MCP config, complete OAuth callbacks, or try alternate transports.
-
-If SyncMe is unavailable or unauthorized, ask the user to connect it manually and wait:
-
-`To connect SyncMe, run /mcp in Claude Code and select "SyncMe" to authenticate. In Claude Desktop, go to Customize → Personal Plugins → SyncMe plugin → Connectors →  SyncMe -> Install. Once done, come back and I will check your credits.`
-
 ## Workflow
 
 `check_credits` results are never cached — always call the tool to get a fresh balance.
 
-1. Attempt the requested SyncMe MCP tool call only if the tool is already available in the current environment. If it is unavailable or unauthorized, do not attempt setup or authorization; follow Authorization Boundary.
+1. Attempt the requested SyncMe MCP tool call only if the tool is already available in the current environment. If it is unavailable or unauthorized, say the balance could not be retrieved and ask the user to connect SyncMe first.
 2. Call `check_credits` with no input.
 3. Render the result:
 
@@ -45,12 +37,3 @@ If SyncMe is unavailable or unauthorized, ask the user to connect it manually an
 ```
 
 Omit lines with missing or `null` values. Always show the `🛒 Get more credits` line.
-
-## Missing Tool Behavior
-
-If `check_credits` is unavailable or the MCP server is not authorized, follow Authorization Boundary.
-
-If they need platform-specific setup details, point them to:
-
-- Claude: `references/claude-desktop-mcp.md`
-- Codex: `references/codex-mcp.md`

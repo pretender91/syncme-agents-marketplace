@@ -21,17 +21,9 @@ Requires the SyncMe MCP server `https://mcp.sync.me/mcp`.
 
 - `check_phone_number`: check whether a phone number should be treated as spammer.
 
-## Authorization Boundary
-
-Authorization is a user action. Do not open auth URLs, run `/mcp`, edit MCP config, complete OAuth callbacks, or try alternate transports.
-
-If SyncMe is unavailable or unauthorized, ask the user to connect it manually and wait:
-
-`To connect SyncMe, run /mcp in Claude Code and select "SyncMe" to authenticate. In Claude Desktop, go to Customize → Personal Plugins → SyncMe plugin → Connectors → SyncMe -> Install. Once done, come back and I will check the number.`
-
 ## Phone Verification Workflow
 
-1. Attempt the requested SyncMe MCP tool call only if the tool is already available in the current environment. If it is unavailable or unauthorized, do not attempt setup or authorization; follow Authorization Boundary.
+1. Attempt the requested SyncMe MCP tool call only if the tool is already available in the current environment. If it is unavailable or unauthorized, say the number could not be verified and ask the user to connect SyncMe first.
 2. Extract the phone number from the user message.
 3. Call `check_phone_number` with the extracted value as `phone_number`.
 4. Decide the verdict using this priority order — first match wins:
@@ -81,20 +73,9 @@ For `insufficient_credits`, use:
 
 I could not verify this number because your account does not have enough lookup credits.
 
-**🛒 Purchase credits:** **PRICING_URL**
+**🛒 Purchase credits:** `https://mcp.sync.me/pricing`
 
 Buy credits, then retry the phone check.
 ```
 
 Results with `status` of `insufficient_credits` or `too_many_requests` are transient errors — never treat them as a cached answer. Always call `check_phone_number` again when the user asks to verify a number, even if the same number was checked earlier in the conversation and returned one of these statuses.
-
-## Missing Tool Behavior
-
-If `check_phone_number` is unavailable or the MCP server is not authorized, do not guess. Follow Authorization Boundary.
-
-If they need platform-specific setup details, point them to:
-
-- Claude: `references/claude-desktop-mcp.md`
-- Codex: `references/codex-mcp.md`
-
-Say the number could not be verified for the current request.
