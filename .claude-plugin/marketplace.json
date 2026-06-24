@@ -7,7 +7,8 @@
   },
   "plugins": [
     {
-      "name": "syncme",
+      "name": "syncme-plugin",
+      "displayName": "Sync.me Caller ID",
       "description": "Skills for phone number lookup - get the business caller ID and check whether a number is spam, fraud, or risky to call back.",
       "author": {
         "name": "Sync.ME LTD",

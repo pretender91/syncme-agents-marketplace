@@ -1,5 +1,5 @@
 {
-  "name": "syncme",
+  "name": "syncme-plugin",
   "version": "0.1.1",
   "description": "Skills for phone number lookup - get the business caller ID and check whether a number is spam, fraud, or risky to call back.",
   "author": {

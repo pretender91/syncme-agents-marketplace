@@ -50,18 +50,29 @@ function marketplaceEntry(pluginPackage, platformName, marketplace) {
   const fallbackPlugin =
     pluginPackage.manifests.agents ?? pluginPackage.manifests.claude;
 
-  const id = firstValue(
-    rootPlugin?.id,
-    platformPlugin?.id,
+  const name = firstValue(
+    platformPlugin?.name,
+    rootPlugin?.name,
+    fallbackPlugin?.name,
     pluginIdFromDir(pluginDir),
   );
+  const id = firstValue(rootPlugin?.id, platformPlugin?.id, name);
   const displayName = firstValue(
+    platformPlugin?.displayName,
+    rootPlugin?.displayName,
+    fallbackPlugin?.displayName,
     platformPlugin?.interface?.displayName,
     rootPlugin?.interface?.displayName,
     fallbackPlugin?.interface?.displayName,
-    platformPlugin?.name,
-    rootPlugin?.name,
-    id,
+    name,
+  );
+  const description = firstValue(
+    platformPlugin?.description,
+    rootPlugin?.description,
+    fallbackPlugin?.description,
+    platformPlugin?.interface?.longDescription,
+    rootPlugin?.interface?.longDescription,
+    fallbackPlugin?.interface?.longDescription,
   );
   const summary = firstValue(
     platformPlugin?.interface?.shortDescription,
@@ -86,7 +97,9 @@ function marketplaceEntry(pluginPackage, platformName, marketplace) {
 
   return {
     id,
-    name: displayName,
+    name,
+    displayName,
+    description,
     version: firstValue(
       platformPlugin?.version,
       rootPlugin?.version,
@@ -112,9 +125,19 @@ function claudeMarketplaceEntry(pluginPackage) {
   const fallbackPlugin = pluginPackage.manifests.agents;
 
   const name = firstValue(
-    rootPlugin?.id,
     platformPlugin?.name,
+    rootPlugin?.name,
+    fallbackPlugin?.name,
     pluginIdFromDir(pluginDir),
+  );
+  const displayName = firstValue(
+    platformPlugin?.displayName,
+    rootPlugin?.displayName,
+    fallbackPlugin?.displayName,
+    platformPlugin?.interface?.displayName,
+    rootPlugin?.interface?.displayName,
+    fallbackPlugin?.interface?.displayName,
+    name,
   );
   const description = firstValue(
     platformPlugin?.description,
@@ -141,6 +164,7 @@ function claudeMarketplaceEntry(pluginPackage) {
 
   return {
     name,
+    displayName,
     description,
     author,
     category,

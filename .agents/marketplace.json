@@ -5,7 +5,9 @@
   "packages": [
     {
       "id": "syncme-plugin",
-      "name": "Sync.me Caller ID",
+      "name": "syncme-plugin",
+      "displayName": "Sync.me Caller ID",
+      "description": "Skills for phone number lookup - get the business caller ID and check whether a number is spam, fraud, or risky to call back.",
       "version": "0.1.1",
       "type": "plugin",
       "summary": "Spot spam calls",
